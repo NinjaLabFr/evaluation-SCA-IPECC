@@ -1,6 +1,7 @@
 # Inputs
-DATASET      ?= 
-DATA_DIR     ?= 
+SRC_DIR      := src
+DATASET      ?=
+DATA_DIR     ?=
 PARTS        ?=
 
 DATASET_PATH := $(DATA_DIR)/$(DATASET)
@@ -34,14 +35,14 @@ help:
 	@echo "  $(DIM)Defaults: $(GREEN)DATASET$(RESET)$(DIM)=$(DATASET)  $(GREEN)DATA_DIR$(RESET)$(DIM)=$(DATA_DIR)  ($(GREEN)PARTS$(RESET)$(DIM) required for link / docker-link)$(RESET)"
 	@echo ""
 	@echo "$(BOLD)Targets$(RESET)"
-	@echo "  $(CYAN)make all$(RESET)         Run the full SCA flow on $(DATASET_PATH)"
+	@echo "  $(CYAN)make all$(RESET)         Run the full SCA flow on DATASET_PATH"
 	@echo "  $(CYAN)make docker-all$(RESET)  Run the full SCA flow in Docker"
 	@echo "  $(CYAN)make kappas$(RESET)      Compute kappas"
-	@echo "  $(CYAN)make splitting$(RESET)   Split traces into $(SUBTRACES)"
+	@echo "  $(CYAN)make splitting$(RESET)   Split traces into DATA_DIR/subtraces.h5"
 	@echo "  $(CYAN)make snr$(RESET)         Compute SNR"
 	@echo "  $(CYAN)make attack$(RESET)      Run template attack"
-	@echo "  $(CYAN)make link$(RESET)        Concatenate subsets into $(DATASET_PATH) (if needed)"
-	@echo "  $(CYAN)make docker-link$(RESET) Concatenate subsets into $(DATASET_PATH) in Docker (if needed)"
+	@echo "  $(CYAN)make link$(RESET)        Concatenate subsets into DATASET_PATH (if needed)"
+	@echo "  $(CYAN)make docker-link$(RESET) Concatenate subsets into DATASET_PATH in Docker (if needed)"
 	@echo "  $(CYAN)make demo$(RESET)        Run the level3.1 demo (local)"
 	@echo "  $(CYAN)make demo-docker$(RESET) Run the level3.1 demo (Docker)"
 	@echo ""
@@ -58,6 +59,11 @@ help:
 	@echo "  $(BOLD)Concatenate subsets$(RESET)"
 	@echo "    $(CYAN)make link$(RESET) $(GREEN)DATASET$(RESET)=linked.h5 $(GREEN)DATA_DIR$(RESET)=./datasets $(GREEN)PARTS$(RESET)=\"./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5\""
 	@echo "    $(CYAN)make docker-link$(RESET) $(GREEN)DATASET$(RESET)=linked.h5 $(GREEN)DATA_DIR$(RESET)=./datasets $(GREEN)PARTS$(RESET)=\"./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5\""
+
+
+#full sca flow
+.PHONY: all
+all: require-dataset require-data-dir kappas snr attack
 
 
 #explicit error printing with target name and example.
@@ -92,32 +98,28 @@ require-data-dir:
 #compute kappas
 .PHONY: kappas
 kappas: require-dataset require-data-dir $(DATASET_PATH)
-	python3 compute_kappas.py -d "$(DATASET_PATH)" -t "$(DATA_DIR)"
+	python3 $(SRC_DIR)/compute_kappas.py -d "$(DATASET_PATH)" -t "$(DATA_DIR)"
 
-#splitting scalar multiplication traces into iteration subtraces
+#splitting
 .PHONY: splitting
 splitting: require-dataset require-data-dir $(SUBTRACES)
 $(SUBTRACES): $(DATASET_PATH)
-	python3 splitting.py -d "$(DATASET_PATH)" -t "$(DATA_DIR)" -r
+	python3 $(SRC_DIR)/splitting.py -d "$(DATASET_PATH)" -t "$(DATA_DIR)" -r
 
 #SNR
 .PHONY: snr
 snr: require-dataset require-data-dir $(SUBTRACES)
-	python3 compute_snr.py -d "$(SUBTRACES)" -o "$(DATA_DIR)"
+	python3 $(SRC_DIR)/compute_snr.py -d "$(SUBTRACES)" -o "$(DATA_DIR)"
 
 #template attack
 .PHONY: attack
 attack: require-dataset require-data-dir $(SUBTRACES)
-	python3 template_attack.py -d "$(SUBTRACES)" -i kappa_prime -t 0.0009
-
-#full sca flow
-.PHONY: all
-all: require-dataset require-data-dir kappas snr attack
+	python3 $(SRC_DIR)/template_attack.py -d "$(SUBTRACES)" -i kappa_prime -t 0.0009
 
 #link datasets
 .PHONY: link
 link: require-dataset require-data-dir require-parts
-	python3 link_datasets.py $(PARTS) -o "$(DATASET_PATH)"
+	python3 $(SRC_DIR)/link_datasets.py $(PARTS) -o "$(DATASET_PATH)"
 
 
 # Test level 3.1
@@ -125,19 +127,22 @@ link: require-dataset require-data-dir require-parts
 demo: demo-local
 
 demo-local:
-	bash test_level3-1.sh local
+	bash $(SRC_DIR)/test_level3-1.sh local
 
 demo-docker:
-	bash test_level3-1.sh docker
-
+	bash $(SRC_DIR)/test_level3-1.sh docker
 
 # docker
 IMAGE      ?= ipecc
 DOCKER_RUN := docker run --rm
 STAMP      := .docker-image.stamp
 
-#avoiding to rebuild the docker image when not necessary
-$(STAMP): Dockerfile requirements.txt Makefile $(wildcard *.py *.sh *.ipynb *.txt)
+# Files whose change triggers an image rebuild
+SRC_FILES := $(wildcard $(SRC_DIR)/*.py $(SRC_DIR)/*.sh) \
+             $(wildcard $(SRC_DIR)/notebooks/*.ipynb) \
+             $(wildcard $(SRC_DIR)/*.ipynb)
+
+$(STAMP): Dockerfile requirements.txt Makefile $(SRC_FILES)
 	docker build -t $(IMAGE) .
 	@touch $@
 
