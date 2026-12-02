@@ -34,12 +34,15 @@ help:
 	@echo "  $(DIM)Defaults: $(GREEN)DATASET$(RESET)$(DIM)=$(DATASET)  $(GREEN)DATA_DIR$(RESET)$(DIM)=$(DATA_DIR)  $(GREEN)PARTS$(RESET)$(DIM)=$(PARTS)$(RESET)"
 	@echo ""
 	@echo "$(BOLD)Targets$(RESET)"
-	@echo "  $(CYAN)make all$(RESET)        Run the full SCA flow on $(DATASET_PATH)"
-	@echo "  $(CYAN)make kappas$(RESET)     Compute kappas"
-	@echo "  $(CYAN)make splitting$(RESET)  Split traces into $(SUBTRACES)"
-	@echo "  $(CYAN)make snr$(RESET)        Compute SNR"
-	@echo "  $(CYAN)make attack$(RESET)     Run template attack"
-	@echo "  $(CYAN)make link$(RESET)       Concatenate subsets into $(DATASET_PATH) (if needed)"
+	@echo "  $(CYAN)make all$(RESET)         Run the full SCA flow on $(DATASET_PATH)"
+	@echo "  $(CYAN)make docker-all$(RESET)  Run the full SCA flow in Docker"
+	@echo "  $(CYAN)make kappas$(RESET)      Compute kappas"
+	@echo "  $(CYAN)make splitting$(RESET)   Split traces into $(SUBTRACES)"
+	@echo "  $(CYAN)make snr$(RESET)         Compute SNR"
+	@echo "  $(CYAN)make attack$(RESET)      Run template attack"
+	@echo "  $(CYAN)make link$(RESET)        Concatenate subsets into $(DATASET_PATH) (if needed)"
+	@echo "  $(CYAN)make demo$(RESET)        Run the level3.1 demo (local)"
+	@echo "  $(CYAN)make demo-docker$(RESET) Run the level3.1 demo (Docker)"
 	@echo ""
 	@echo "$(BOLD)Examples$(RESET)"
 	@echo "  $(BOLD)Full flow$(RESET)"
@@ -84,3 +87,37 @@ all: kappas snr attack
 .PHONY: link
 link: $(PARTS)
 	python3 link_datasets.py $(PARTS) -o "$(DATASET_PATH)"
+
+
+# Test level 3.1 
+.PHONY: demo demo-local demo-docker
+demo: demo-local          
+
+demo-local:
+	bash test_level3-1.sh local
+
+demo-docker:
+	bash test_level3-1.sh docker
+
+
+# docker 
+IMAGE      ?= ipecc
+DOCKER_RUN := docker run --rm
+DOCKER_MOUNT ?= $(DATA_DIR)
+STAMP      := .docker-image.stamp
+
+#avoiding to rebuild the docker image when not necessary
+$(STAMP): Dockerfile requirements.txt Makefile $(wildcard *.py *.sh *.ipynb *.txt)
+	docker build -t $(IMAGE) .
+	@touch $@
+
+.PHONY: docker-build
+docker-build: $(STAMP)
+
+.PHONY: docker-link docker-all
+
+docker-link: $(STAMP)
+	$(DOCKER_RUN) -v "$$(pwd)/$(DOCKER_MOUNT)":/datasets $(IMAGE) link DATASET=$(DATASET) DATA_DIR=/datasets PARTS="$(PARTS)"
+
+docker-all: $(STAMP)
+	$(DOCKER_RUN) -v "$$(pwd)/$(DOCKER_MOUNT)":/datasets $(IMAGE) all DATASET=$(DATASET) DATA_DIR=/datasets
