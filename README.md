@@ -28,6 +28,7 @@ _**Authors :** Benoît GÉRARD (ANSSI), Malek SFAXI (NinjaLab), Victor LOMNÉ (N
 
 <!-- <p align="justify"> -->
 
+
 ## About 
 This work encompasses:
 - **ASCAD IPECC:** public EM scalar multiplication side-channel datasets acquired on several IPECC security configurations, released through [ASCAD IPECC](https://demo.data.gouv.fr/datasets/ascad-ipecc-tches-2027), intended as a common benchmark for side-channel evaluation.
@@ -81,6 +82,16 @@ make demo-<local|docker> # equivalent to bash test_level3-1.sh <local|docker>
 git clone https://github.com/NinjaLabFr/evaluation-SCA-IPECC
 cd evaluation-SCA-IPECC
 make demo-<local|docker> # equivalent to zsh test_level3-1.sh <local|docker>
+```
+
+That will execute the following flow :
+```mermaid
+flowchart LR
+    A[("ASCAD IPECC  <br/> Level 3.1  <br/> subsets 0-1")] -->|make link| B["Virtual HDF5<br>(Concatenated subsets)"]
+    B -->|make kappas| C["Compute κ, κ'<br/>(.npy)"]
+    C -->|make splitting| D["Aligned Subtraces"]
+    D -->|make snr| E["SNR Leakage"]
+    D -->|make attack| F["LDA Template Attack"]
 ```
 
 ## Setup
