@@ -1,7 +1,7 @@
 <h1 align="center">IPECC | Side Channel Analysis</h1>
 
 <div align="center">
-  <img src="./img/banner.png" width="50%">
+  <img src="./assets/banner.png" width="50%">
   <p>Collection of scripts to perform a complete side-channel analysis flow on <a href="https://github.com/ANSSI-FR/IPECC/">IPECC</a> electromagnetic (EM) traces, based on the open-source library <a href="https://scalib.readthedocs.io/">SCALib</a>, related to the research paper <b>IPECC: an Open-Source Side-Channel Resistant ECC Hardware Accelerator</b>, published in the journal <a href="https://tches.iacr.org/">TCHES</a> 2027 issue 1.</p>
   <p>Datasets available via: <br>
     <a href="https://demo.data.gouv.fr/datasets/ascad-ipecc-tches-2027"><img src="https://img.shields.io/badge/ASCAD_IPECC-FFFFFF" alt="ASCAD IPECC"></a>
@@ -105,7 +105,7 @@ A cell with a green checkmark (✅) conveys that the corresponding countermeasur
 </p>
 
 <!-- <p align="center">
-<img src="img/datasets.png" width=75%>
+<img src="./assets/datasets.png" width=75%>
 </p> -->
 
 
@@ -254,7 +254,7 @@ The scripts are based on [SCALib](https://scalib.readthedocs.io/).
     </p> -->
 
     <p align="center">
-    <img src="img/image.png" width=70%> 
+    <img src="./assets/image.png" width=70%> 
     </p> 
 
 2. `splitting.py`:
@@ -344,7 +344,7 @@ For instance, to view the resynchronized sub-traces from the second to the sixth
 python3 plot_traces.py -f test_level3-1/subtraces.h5 -n 5 -o 1
 ```
 This will create the PNG file `traces` in the local directory with the corresponding plot. 
-<div style="width:75%; text-align: center; margin:auto;"> <img src="img/traces.png"> </div>
+<div style="width:75%; text-align: center; margin:auto;"> <img src="./assets/traces.png"> </div>
 
 **Step 3: Leakage Assessment using SNR**
 
@@ -372,7 +372,7 @@ global max is for kappa_prime with 0.0150
 2nd global max is for kappa with 0.0138
 ```
 We will obtain a saved PNG corresponding to the SNR results. E.g. : 
-<div style="width:75%; text-align: center; margin:auto;"> <img src="img/snr.png"> </div>
+<div style="width:75%; text-align: center; margin:auto;"> <img src="./assets/snr.png"> </div>
 
 **Step 4: Template Attack using LDA**
 
