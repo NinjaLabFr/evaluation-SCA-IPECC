@@ -4,7 +4,7 @@
   <img src="./assets/banner.png" width="50%">
   <p>Collection of scripts to perform a complete side-channel analysis flow on <a href="https://github.com/ANSSI-FR/IPECC/">IPECC</a> electromagnetic (EM) traces, based on the open-source library <a href="https://scalib.readthedocs.io/">SCALib</a>, related to the research paper <b>IPECC: an Open-Source Side-Channel Resistant ECC Hardware Accelerator</b>, published in the journal <a href="https://tches.iacr.org/">TCHES</a> 2027 issue 1.</p>
   <p>Datasets available via: <br>
-    <a href="https://demo.data.gouv.fr/datasets/ascad-ipecc-tches-2027"><img src="https://img.shields.io/badge/ASCAD_IPECC-FFFFFF" alt="ASCAD IPECC"></a>
+    <a href="https://www.data.gouv.fr/datasets/ascad-ipecc"><img src="https://img.shields.io/badge/ASCAD_IPECC-FFFFFF" alt="ASCAD IPECC"></a>
   </p>
 </div>
 
@@ -31,7 +31,7 @@ _**Authors :** Benoît GÉRARD (ANSSI), Malek SFAXI (NinjaLab), Victor LOMNÉ (N
 
 ## About 
 This work encompasses:
-- **ASCAD IPECC:** public EM scalar multiplication side-channel datasets acquired on several IPECC security configurations, released through [ASCAD IPECC](https://demo.data.gouv.fr/datasets/ascad-ipecc-tches-2027), intended as a common benchmark for side-channel evaluation.
+- **ASCAD IPECC:** public EM scalar multiplication side-channel datasets acquired on several IPECC security configurations, released through [ASCAD IPECC](https://www.data.gouv.fr/datasets/ascad-ipecc), intended as a common benchmark for side-channel evaluation.
 - **The repository itself:** a reproducible side-channel analysis flow built on [SCALib](https://scalib.readthedocs.io/), covering leakage assessment (SNR), trace splitting and resynchronization, and template attacks.
 
 > **Note.** We encourage everyone to attempt to break the protected configurations using the provided datasets. The demonstration below is only a first attack, targeting the Level 3.1.
@@ -146,7 +146,7 @@ As each of the 11 datasets contains 900 traces of length 150 million samples sto
 ---
 **Dataset Download**
 
-You can test the scripts against (one of) the datasets available via [this link](https://demo.data.gouv.fr/datasets/ascad-ipecc-tches-2027).
+You can test the scripts against (one of) the datasets available via [this link](https://www.data.gouv.fr/datasets/ascad-ipecc).
 
 To download a specific dataset subset, you can use the bash oneliner:
 ```bash
@@ -432,7 +432,7 @@ Please use the following to cite the code in this repository or the datasets pro
 @misc{ASCADIPECC,
   title        = {{ASCAD IPECC}},
   author       = "{Benoît Gérard and Malek Sfaxi and Victor Lomné}",
-  howpublished = "\url{https://demo.data.gouv.fr/datasets/ascad-ipecc-tches-2027}",
+  howpublished = "\url{https://www.data.gouv.fr/datasets/ascad-ipecc}",
   year         = 2026,
 }
 ```
