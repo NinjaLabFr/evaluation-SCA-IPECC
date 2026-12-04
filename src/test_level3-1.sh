@@ -43,7 +43,7 @@ for i in 0 1; do
 done
 
 # verify checksums
-printf "\n${BOLD}Verifying dataset integrity ...${NC}\n"
+printf "\n${BOLD}Verifying datasets integrity ...${NC}\n"
 make -C "$ROOT_DIR" verify DATA_DIR="$dir"
 
 # decompress

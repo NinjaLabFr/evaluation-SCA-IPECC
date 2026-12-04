@@ -17,10 +17,11 @@ _**Authors :** Benoît GÉRARD (ANSSI), Malek SFAXI (NinjaLab), Victor LOMNÉ (N
 - [Quickstart](#quickstart)
 - [Setup](#setup)
 - [Datasets Details](#datasets-details)
-- [Dataset Access](#dataset-access)
-    - [Dataset Download](#dataset-download)
-    - [Dataset Decompression](#dataset-decompression)
-    - [Dataset Concatenation](#dataset-concatenation)
+- [Datasets Access](#datasets-access)
+    - [Datasets Download](#datasets-download)
+    - [Datasets Integrity](#datasets-integrity)
+    - [Datasets Decompression](#datasets-decompression)
+    - [Datasets Subsets Concatenation](#datasets-subset-concatenation)
 - [Usage](#usage)
 - [Features](#features)
 - [Demonstration](#demonstration)
@@ -137,14 +138,14 @@ The content is detailed in the notebook `1_dataset_presentation.ipynb`.
 <!-- ![alt text](image-2.png) -->
 
 
-## Dataset Access
+## Datasets Access
 
 <p align="justify">
 As each of the 11 datasets contains 900 traces of length 150 million samples stored as <code>int16</code>, one dataset has a size of ~270GB. To facilitate their download, each one is split in 9 subsets encompassing 100 traces (with their corresponding inputs). You can execute the SCA flow on one or several subsets of one dataset.
 </p>
 
 ---
-**Dataset Download**
+### Datasets Download
 
 You can test the scripts against (one of) the datasets available via [this link](https://www.data.gouv.fr/datasets/ascad-ipecc).
 
@@ -173,13 +174,16 @@ wget https://anssi.s3.sbg.io.cloud.ovh.net/ipecc/ipecc_level_1-{0,1,3}_part_{0..
 # download the 9 subsets of each of the four levels 2 and 3 datasets at once:
 wget https://anssi.s3.sbg.io.cloud.ovh.net/ipecc/ipecc_level_{2,3}-{0..3}_part_{0..8}.tar.zst
 ```
-Once downloaded, you can verify the dataset(s) integrity by running the command below inside the datasets directory (replace <path to SHA256SUMS> with the path to the SHA256SUMS file): 
+---
+### Datasets Integrity
+
+Once downloaded, you can verify the dataset(s) integrity with (replace <dataset-directory> with the datasets directory):  
 ```sh
 make verify DATA_DIR=<dataset-directory>
 ```
---- 
 
-**Datasets Decompression**
+--- 
+### Datasets Decompression
 
 Extract the content using the following (replace `X` , `Y` and `N` in the dataset name with the part which you downloaded):
 
@@ -207,7 +211,7 @@ The dataset is an archive of type `.tar.zstd` (compressed with the [zstd](https:
 
 --- 
 
-**Datasets Subsets Concatenation**
+### Datasets Subsets Concatenation
 
 If you wish to use several subsets of the same dataset, you can concatenate them into one virtual dataset which you can use as argument in the following steps:
 
