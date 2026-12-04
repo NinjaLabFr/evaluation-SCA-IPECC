@@ -21,12 +21,12 @@ echo -e "${CYAN_BOLD}$MODE usage selected${NC}"
 
 ROOT_DIR="$(pwd)"
 
-# Directory setup
+# directory setup
 dir="test_level3-1"
 mkdir -p "$dir"
 cd "$dir"
 
-# 1/ venv + deps (local only)
+# venv + deps (local only)
 if [[ "$MODE" == "local" ]]; then
     printf "\n${BOLD}Creating virtual environment ...${NC}\n"
     python3 -m venv IPECCenv && source IPECCenv/bin/activate
@@ -34,7 +34,7 @@ if [[ "$MODE" == "local" ]]; then
     pip install -q -r "$ROOT_DIR/requirements.txt"
 fi
 
-# 3/ download
+# download
 printf "\n${BOLD}Downloading archives ...${NC}\n"
 for i in 0 1; do
     dataset="ipecc_level_3-1_part_${i}.tar.zst"
@@ -42,7 +42,11 @@ for i in 0 1; do
         || wget -c "https://anssi.s3.sbg.io.cloud.ovh.net/ipecc/$dataset"
 done
 
-# 4/ decompress
+# verify checksums
+printf "\n${BOLD}Verifying dataset integrity ...${NC}\n"
+make -C "$ROOT_DIR" verify DATA_DIR="$dir"
+
+# decompress
 printf "\n${BOLD}Uncompressing archives ...${NC}\n"
 if [[ $(uname -s) == "Linux" ]]; then
     printf "%s " ipecc_level_3-1_part_{0,1}.tar.zst | xargs -n 1 tar -I zstd -xf
@@ -56,7 +60,7 @@ fi
 
 cd "$ROOT_DIR"
 
-# 5/ link
+# link
 printf "\n${BOLD}Linking dataset subsets ...${NC}\n"
 if [[ "$MODE" == "local" ]]; then
     make link DATASET=ipecc_level_3-1_parts_0-1-combined.h5 DATA_DIR=test_level3-1 \
@@ -66,7 +70,7 @@ else
         PARTS="test_level3-1/ipecc_level_3-1_part_0.h5 test_level3-1/ipecc_level_3-1_part_1.h5"
 fi
 
-# 6/ full SCA flow
+# full SCA flow
 printf "\n${BOLD}Running SCA flow ...${NC}\n"
 if [[ "$MODE" == "local" ]]; then
     make all DATASET=ipecc_level_3-1_parts_0-1-combined.h5 DATA_DIR=test_level3-1

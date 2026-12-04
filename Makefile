@@ -35,20 +35,22 @@ help:
 	@echo "  $(DIM)Defaults: $(GREEN)DATASET$(RESET)$(DIM)=$(DATASET)  $(GREEN)DATA_DIR$(RESET)$(DIM)=$(DATA_DIR)  ($(GREEN)PARTS$(RESET)$(DIM) required for link / docker-link)$(RESET)"
 	@echo ""
 	@echo "$(BOLD)Targets$(RESET)"
-	@echo "  $(CYAN)make all$(RESET)         Run the full SCA flow on DATASET_PATH"
+	@echo "  $(CYAN)make all$(RESET)         Run the full SCA flow on $(GREEN)DATASET_PATH$(RESET)"
 	@echo "  $(CYAN)make docker-all$(RESET)  Run the full SCA flow in Docker"
 	@echo "  $(CYAN)make kappas$(RESET)      Compute kappas"
-	@echo "  $(CYAN)make splitting$(RESET)   Split traces into DATA_DIR/subtraces.h5"
+	@echo "  $(CYAN)make splitting$(RESET)   Split traces into $(GREEN)DATA_DIR$(RESET)/subtraces.h5"
 	@echo "  $(CYAN)make snr$(RESET)         Compute SNR"
 	@echo "  $(CYAN)make attack$(RESET)      Run template attack"
-	@echo "  $(CYAN)make link$(RESET)        Concatenate subsets into DATASET_PATH (if needed)"
-	@echo "  $(CYAN)make docker-link$(RESET) Concatenate subsets into DATASET_PATH in Docker (if needed)"
+	@echo "  $(CYAN)make link$(RESET)        Concatenate subsets into $(GREEN)DATASET_PATH$(RESET) (if needed)"
+	@echo "  $(CYAN)make docker-link$(RESET) Concatenate subsets into $(GREEN)DATASET_PATH$(RESET) in Docker (if needed)"
+	@echo "  $(CYAN)make verify$(RESET)      Check dataset integrity against $(GREEN)SHA256SUMS$(RESET)"
 	@echo "  $(CYAN)make demo$(RESET)        Run the level3.1 demo (local)"
 	@echo "  $(CYAN)make demo-docker$(RESET) Run the level3.1 demo (Docker)"
 	@echo ""
 	@echo "$(BOLD)Examples$(RESET)"
 	@echo "  $(BOLD)Full flow$(RESET)"
-	@echo "    $(CYAN)make all$(RESET) $(GREEN)DATASET$(RESET)=ipecc_level_1-0.h5 $(GREEN)DATA_DIR$(RESET)=./datasets"
+	@echo "    $(CYAN)make all$(RESET)         $(GREEN)DATASET$(RESET)=ipecc_level_1-0.h5 $(GREEN)DATA_DIR$(RESET)=./datasets"
+	@echo "    $(CYAN)make docker-all$(RESET)  $(GREEN)DATASET$(RESET)=ipecc_level_1-0.h5 $(GREEN)DATA_DIR$(RESET)=./datasets"
 	@echo ""
 	@echo "  $(BOLD)Single steps$(RESET)"
 	@echo "    $(CYAN)make kappas$(RESET)    $(GREEN)DATASET$(RESET)=ipecc_level_1-0.h5 $(GREEN)DATA_DIR$(RESET)=./datasets"
@@ -57,13 +59,19 @@ help:
 	@echo "    $(CYAN)make attack$(RESET)    $(GREEN)DATASET$(RESET)=ipecc_level_1-0.h5 $(GREEN)DATA_DIR$(RESET)=./datasets"
 	@echo ""
 	@echo "  $(BOLD)Concatenate subsets$(RESET)"
-	@echo "    $(CYAN)make link$(RESET) $(GREEN)DATASET$(RESET)=linked.h5 $(GREEN)DATA_DIR$(RESET)=./datasets $(GREEN)PARTS$(RESET)=\"./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5\""
+	@echo "    $(CYAN)make link$(RESET)        $(GREEN)DATASET$(RESET)=linked.h5 $(GREEN)DATA_DIR$(RESET)=./datasets $(GREEN)PARTS$(RESET)=\"./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5\""
 	@echo "    $(CYAN)make docker-link$(RESET) $(GREEN)DATASET$(RESET)=linked.h5 $(GREEN)DATA_DIR$(RESET)=./datasets $(GREEN)PARTS$(RESET)=\"./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5\""
-
+	@echo ""
+	@echo "  $(BOLD)Verify dataset integrity$(RESET)"
+	@echo "    $(CYAN)make verify$(RESET) $(GREEN)DATA_DIR$(RESET)=./datasets"
+	@echo ""
+	@echo "  $(BOLD)Demos$(RESET)"
+	@echo "    $(CYAN)make demo$(RESET)         (local)"
+	@echo "    $(CYAN)make demo-docker$(RESET)  (Docker)"
 
 #full sca flow
 .PHONY: all
-all: require-dataset require-data-dir kappas snr attack
+all: require-dataset require-data-dir kappas splitting snr attack
 
 
 #explicit error printing with target name and example.
@@ -169,3 +177,23 @@ docker-link: require-dataset require-data-dir require-parts $(STAMP)
 docker-all: require-dataset require-data-dir $(STAMP)
 	$(DOCKER_RUN) -v "$$(pwd)/$(DATA_DIR)":/datasets $(IMAGE) all \
 		DATASET=$(DATASET) DATA_DIR=/datasets
+
+
+
+
+# verify dataset(s) checksums
+SHA256SUMS ?= SHA256SUMS
+
+.PHONY: verify
+verify: require-data-dir
+	@if [ ! -f "$(SHA256SUMS)" ]; then \
+		echo "error: target 'verify' requires a SHA256SUMS file (looked for $(SHA256SUMS))." >&2; \
+		echo "  override with: make verify SHA256SUMS=<path-to-SHA256SUMS>" >&2; \
+		exit 1; \
+	fi
+	@cd "$(DATA_DIR)" && \
+	if [ "$$(uname -s)" = "Darwin" ]; then \
+		shasum -a 256 --ignore-missing -c "$(abspath $(SHA256SUMS))"; \
+	else \
+		sha256sum --ignore-missing -c "$(abspath $(SHA256SUMS))"; \
+	fi

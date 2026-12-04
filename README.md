@@ -173,11 +173,15 @@ wget https://anssi.s3.sbg.io.cloud.ovh.net/ipecc/ipecc_level_1-{0,1,3}_part_{0..
 # download the 9 subsets of each of the four levels 2 and 3 datasets at once:
 wget https://anssi.s3.sbg.io.cloud.ovh.net/ipecc/ipecc_level_{2,3}-{0..3}_part_{0..8}.tar.zst
 ```
+Once downloaded, you can verify the dataset(s) integrity by running the command below inside the datasets directory (replace <path to SHA256SUMS> with the path to the SHA256SUMS file): 
+```sh
+make verify DATA_DIR=<dataset-directory>
+```
 --- 
 
 **Datasets Decompression**
 
-Once the dataset(s) downloaded, extract the content using the following (replace `X` , `Y` and `N` in the dataset name with the part which you downloaded):
+Extract the content using the following (replace `X` , `Y` and `N` in the dataset name with the part which you downloaded):
 
 - Linux
 ```bash
@@ -277,7 +281,7 @@ The scripts are based on [SCALib](https://scalib.readthedocs.io/).
 4. `template_attack.py` performs a template attack on the subtraces.
 - `plot_traces.py` can be used to plot EM traces of any `.h5` file.
 
-To facilitate the usage, the Makefile allows directly the scripts by following its usage : 
+To facilitate usage, the Makefile exposes every script through a `make` target. Run `make help` (or just `make`) to see the full list:
 ```
 Usage
   make <target> [DATASET=<name.h5>] [DATA_DIR=<dir>] [PARTS="<part_0.h5> <part_1.h5> ..."]
@@ -285,7 +289,7 @@ Usage
   Every command needs DATASET and DATA_DIR.
   Use PARTS only for make link / make docker-link (concatenate subsets into one virtual dataset).
 
-  Defaults: DATASET=  DATA_DIR=  (PARTS required for link & docker-link)
+  Defaults: DATASET=  DATA_DIR=  (PARTS required for link / docker-link)
 
 Targets
   make all         Run the full SCA flow on DATASET_PATH
@@ -296,12 +300,14 @@ Targets
   make attack      Run template attack
   make link        Concatenate subsets into DATASET_PATH (if needed)
   make docker-link Concatenate subsets into DATASET_PATH in Docker (if needed)
+  make verify      Check dataset integrity against SHA256SUMS
   make demo        Run the level3.1 demo (local)
   make demo-docker Run the level3.1 demo (Docker)
 
 Examples
   Full flow
-    make all DATASET=ipecc_level_1-0.h5 DATA_DIR=./datasets
+    make all         DATASET=ipecc_level_1-0.h5 DATA_DIR=./datasets
+    make docker-all  DATASET=ipecc_level_1-0.h5 DATA_DIR=./datasets
 
   Single steps
     make kappas    DATASET=ipecc_level_1-0.h5 DATA_DIR=./datasets
@@ -310,8 +316,15 @@ Examples
     make attack    DATASET=ipecc_level_1-0.h5 DATA_DIR=./datasets
 
   Concatenate subsets
-    make link DATASET=linked.h5 DATA_DIR=./datasets PARTS="./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5"
+    make link        DATASET=linked.h5 DATA_DIR=./datasets PARTS="./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5"
     make docker-link DATASET=linked.h5 DATA_DIR=./datasets PARTS="./datasets/ipecc_level_1-0_part_0.h5 ./datasets/ipecc_level_1-0_part_1.h5"
+
+  Verify dataset integrity
+    make verify DATA_DIR=./datasets
+
+  Demos
+    make demo         (local)
+    make demo-docker  (Docker)
 ```
 
 ## Demonstration
